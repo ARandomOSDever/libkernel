@@ -27,3 +27,13 @@ void KernelNOPAtPhysicalAddress(uint32_t addr) {
     DCFlushRange(&dst, 4);
     KernelCopyData(addr, (uint32_t) OSEffectiveToPhysical((uint32_t) &dst), 4);
 }
+
+bool KernelSafeNOPAtPhysicalAddress(uint32_t addr, uint32 expectedValue) {
+    uint32_t read;
+    KernelCopyData((uint32_t) OSEffectiveToPhysical((uint32_t) &read), addr, 4);
+    if (read == expectedValue) {
+        KernelNOPAtPhysicalAddress(addr);
+        return true;
+    }
+    return false;
+}
